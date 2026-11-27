@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Есенбет әулие — 360° тур</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet and reverent, a pilgrim's guide to a sacred steppe site
+   IDEA: a carved limestone tablet guiding a three-station route (зиярат жолы)
+   PICTURE: the live 360° sphere itself, unfolding out of a little planet
+   COLOUR and TYPE: limestone glass, ink brown, steppe-sky turquoise; Cormorant Garamond + Manrope
+   LAYOUT: full-bleed sphere; name top-left, tools top-right, route of little planets along the bottom */
+:root{color-scheme:light dark;
+  --glass:light-dark(rgba(247,241,229,.86),rgba(24,21,17,.74));
+  --glass2:light-dark(rgba(247,241,229,.94),rgba(30,26,21,.9));
+  --ink:light-dark(#2a2017,#f5eddf);
+  --mute:light-dark(#6c5d4b,#bcae98);
+  --line:light-dark(rgba(122,92,52,.28),rgba(222,196,150,.22));
+  --gold:light-dark(#9a6f33,#d8b273);
+  --acc:light-dark(#067a8b,#49c6d4);
+  --acc-ink:light-dark(#fff,#062a30);
+  --shadow:0 12px 40px rgba(20,12,4,.28);
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --sans:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#14110e;color:var(--ink);font:16px/1.5 var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#gl.drag{cursor:grabbing}
+button{font:inherit;color:inherit}
+.glass{background:var(--glass);border:1px solid var(--line);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.ui{transition:opacity .5s ease,transform .5s ease}
+body.intro .ui{opacity:0;pointer-events:none;transform:translateY(8px)}
+/* brand */
+.brand{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px;padding:10px 16px 10px 12px;border-radius:16px;max-width:calc(100vw - 230px)}
+.brand svg{flex:none;width:38px;height:26px;color:var(--gold)}
+.brand b{display:block;font:600 21px/1.05 var(--serif);letter-spacing:.01em}
+.brand span{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* tools */
+.tools{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));display:flex;gap:8px;padding:6px;border-radius:16px}
+.tb{width:44px;height:44px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.tb svg{width:22px;height:22px}
+.tb:hover{background:var(--line)}
+.tb[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
+/* route strip */
+.route{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:8px;border-radius:22px;max-width:calc(100vw - 20px)}
+body.intro .route{transform:translate(-50%,8px)}
+.nav{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;cursor:pointer}
+.nav:hover{background:var(--line)}
+.nav svg{width:20px;height:20px}
+.groups{display:flex;gap:14px;align-items:flex-end;overflow-x:auto;scrollbar-width:none;padding:0 4px}
+.groups::-webkit-scrollbar{display:none}
+.grp{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
+.grp>small{font-size:13px;color:var(--mute);white-space:nowrap;line-height:1.2}
+.grp.on>small{color:var(--ink);font-weight:600}
+.stops{display:flex;align-items:center;gap:8px;position:relative}
+.stops::before{content:"";position:absolute;left:10px;right:10px;top:50%;border-top:1px dashed var(--gold);opacity:.6}
+.stop{position:relative;width:50px;height:50px;border-radius:50%;padding:0;border:2px solid transparent;background:var(--glass2);cursor:pointer;flex:none;transition:transform .25s,border-color .25s}
+.stop img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.stop:hover{transform:translateY(-2px)}
+.stop[aria-current=true]{border-color:var(--acc);transform:scale(1.08)}
+.stop.load::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid transparent;border-top-color:var(--acc);animation:spin 0.9s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+/* hotspots */
+#hs{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.hs{position:absolute;left:0;top:0;pointer-events:auto;border:0;background:none;padding:0;cursor:pointer;opacity:0;transition:opacity .35s;will-change:transform}
+#hs.show .hs.vis{opacity:1}
+#hs:not(.show) .hs{pointer-events:none}
+.hs .dot{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--glass2);border:2px solid rgba(255,255,255,.9);box-shadow:0 4px 18px rgba(0,0,0,.35);color:var(--acc)}
+.hs .dot svg{width:24px;height:24px}
+.hs.go .dot::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid rgba(255,255,255,.75);animation:pulse 2.2s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.hs.info .dot{left:-20px;top:-20px;width:40px;height:40px;color:var(--gold)}
+.hs .lbl{position:absolute;left:50%;top:34px;transform:translateX(-50%);white-space:nowrap;padding:5px 12px;border-radius:999px;background:var(--glass2);font-size:14px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.hs.info .lbl{top:26px;opacity:0;transition:opacity .2s}
+.hs.info:hover .lbl,.hs.info:focus-visible .lbl{opacity:1}
+.hs:hover .dot{transform:scale(1.08)}
+/* info card */
+.card{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 96px);width:min(400px,calc(100vw - 28px));padding:20px 22px 20px;border-radius:20px;transform:translateY(12px);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}
+.card.open{opacity:1;transform:none;pointer-events:auto}
+.card svg.orn{width:34px;height:22px;color:var(--gold)}
+.card h2{font:600 30px/1.08 var(--serif);margin:6px 0 8px;text-wrap:balance}
+.card p{margin:0;color:var(--ink);font-size:16px}
+.card .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;cursor:pointer;font-size:24px;line-height:1;color:var(--mute)}
+.card .x:hover{background:var(--line)}
+/* hint */
+.hint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 22px;border-radius:18px;pointer-events:none;opacity:0;transition:opacity .6s}
+.hint.on{opacity:1}
+.hint svg{width:46px;height:46px;color:var(--ink);animation:sway 2.4s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:translateX(-14px)}50%{transform:translateX(14px)}}
+.hint span{font-weight:600;font-size:15px}
+/* section title */
+.sect{position:fixed;left:50%;top:22%;transform:translate(-50%,10px);text-align:center;pointer-events:none;opacity:0;transition:opacity .9s,transform .9s;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.6),0 1px 3px rgba(0,0,0,.5);width:min(90vw,720px)}
+.sect.on{opacity:1;transform:translate(-50%,0)}
+.sect svg{width:52px;height:34px;color:#f0d49a}
+.sect small{display:block;font-size:15px;font-weight:600;opacity:.9;margin-top:6px}
+.sect h2{margin:4px 0 0;font:600 clamp(38px,7vw,58px)/1.02 var(--serif);text-wrap:balance}
+/* intro */
+.intro{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:flex-start;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:radial-gradient(120% 90% at 50% 40%,transparent 35%,rgba(10,8,6,.55) 100%);transition:opacity .9s}
+body:not(.intro) .intro{opacity:0;pointer-events:none}
+.tablet{width:min(460px,100%);padding:26px 26px 22px;border-radius:24px}
+.tablet svg.orn{width:46px;height:30px;color:var(--gold)}
+.tablet .kick{margin:8px 0 0;font-weight:600;color:var(--acc);font-size:15px}
+.tablet h1{margin:2px 0 10px;font:700 clamp(40px,7vw,54px)/1.02 var(--serif);letter-spacing:.005em}
+.tablet p.lead{margin:0 0 16px;font-size:16px;color:var(--ink);max-width:40ch}
+.path{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:0}
+.path li{position:relative;display:flex;align-items:center;gap:12px;padding:6px 0;font-size:15px}
+.path li i{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--gold);background:var(--glass2);position:relative;z-index:1}
+.path li:not(:last-child)::after{content:"";position:absolute;left:5px;top:22px;height:calc(100% - 10px);border-left:2px dotted var(--gold);opacity:.7}
+.path b{font-weight:600}
+.path span{color:var(--mute)}
+.go-btn{position:relative;overflow:hidden;width:100%;min-height:54px;border-radius:16px;border:0;background:var(--acc);color:var(--acc-ink);font-weight:700;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.go-btn[disabled]{cursor:progress;background:var(--line);color:var(--ink)}
+.go-btn .bar{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--acc);opacity:.35;transition:width .2s}
+.go-btn span{position:relative}
+.tablet .help{margin:12px 0 0;font-size:13px;color:var(--mute);text-align:center}
+/* end card */
+.end{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%);width:min(420px,calc(100vw - 28px));padding:28px 26px 24px;border-radius:24px;text-align:center;opacity:0;pointer-events:none;transition:opacity .45s,transform .45s}
+.end.open{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
+.end svg.orn{width:52px;height:34px;color:var(--gold)}
+.end h2{font:600 36px/1.08 var(--serif);margin:8px 0 8px}
+.end p{margin:0 0 18px;color:var(--mute)}
+.end .row{display:flex;gap:10px}
+.end .row button{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:600}
+.end .row button.pri{background:var(--acc);color:var(--acc-ink);border-color:transparent}
+.nogl{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#f5eddf}
+@media (max-width:700px){
+  .tablet p.lead{display:none}
+  .brand{max-width:calc(100vw - 120px);padding:8px 12px 8px 10px}
+  .brand b{font-size:19px}
+  .tools{flex-direction:column;gap:4px;padding:4px}
+  .tools .tb{width:44px;height:44px}
+  .grp>small{display:none}
+  .stop{width:44px;height:44px}
+  .groups{gap:8px}
+  .card{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 76px)}
+  .intro{align-items:flex-end;justify-content:center;padding-inline:12px}
+  .tablet{padding:20px 18px 16px}
+  .path{grid-template-columns:1fr}
+}
+@media (max-width:420px){.nav{width:40px}.stop{width:40px;height:40px}.groups{gap:6px}.stops{gap:5px}}
+@media (prefers-reduced-motion:reduce){.hs.go .dot::before,.hint svg,.stop.load::after{animation:none}}
+</style>
+</head>
+<body class="intro">
+<canvas id="gl" tabindex="0" aria-label="360° панорама. Айналдыру үшін сүйреңіз немесе бағыт пернелерін басыңыз."></canvas>
+<div id="hs"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="orn" viewBox="0 0 64 40"><path d="M32 38V21C32 11 25 5 17 6 9 7 6 16 11 21c4 4 10 1 9-4-1-3-5-4-6-1M32 21c0-10 7-16 15-15 8 1 11 10 6 15-4 4-10 1-9-4 1-3 5-4 6-1M26 38h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="brand glass ui">
+  <svg><use href="#orn"/></svg>
+  <div><b>Есенбет әулие</b><span id="sceneName">Виртуалды 360° саяхат</span></div>
+</header>
+
+<div class="tools glass ui">
+  <button class="tb" id="bPlanet" aria-pressed="false" title="Кіші планета" aria-label="Кіші планета көрінісі">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="5.5"/><path d="M3.5 14.5c-1 2 .2 3.3 3 3.1 3.6-.2 9-2.6 12.4-5.6 2.4-2.1 2.7-3.9 1-4.5"/></svg>
+  </button>
+  <button class="tb" id="bRot" aria-pressed="true" title="Автоайналым" aria-label="Автоматты айналдыру">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4.5h-4.5"/></svg>
+  </button>
+  <button class="tb" id="bFull" aria-pressed="false" title="Толық экран" aria-label="Толық экран">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+</div>
+
+<nav class="route glass ui" aria-label="Тур бағыты">
+  <button class="nav" id="bPrev" aria-label="Алдыңғы көрініс"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="groups" id="groups"></div>
+  <button class="nav" id="bNext" aria-label="Келесі көрініс"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+</nav>
+
+<aside class="card glass" id="card" aria-live="polite">
+  <button class="x" id="cardX" aria-label="Жабу">×</button>
+  <svg class="orn"><use href="#orn"/></svg>
+  <h2 id="cardT"></h2>
+  <p id="cardP"></p>
+</aside>
+
+<div class="hint glass" id="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5c0 3.6-2.4 6.5-6 6.5h-1c-2.2 0-3.6-1-4.8-2.6L3.7 14a1.6 1.6 0 0 1 2.5-2L9 14.5"/></svg><span id="hintT">Жан-жағыңызға қарау үшін сүйреңіз</span></div>
+
+<div class="sect" id="sect"><svg><use href="#orn"/></svg><small id="sectN"></small><h2 id="sectT"></h2></div>
+
+<section class="intro" id="intro">
+  <div class="tablet glass">
+    <svg class="orn"><use href="#orn"/></svg>
+    <p class="kick">Виртуалды 360° саяхат</p>
+    <h1>Есенбет әулие</h1>
+    <p class="lead">Киелі мекенді үйден шықпай аралаңыз: әуелі әулие кесенесі мен маңы, сосын түнеухананың сырты мен іші.</p>
+    <ol class="path">
+      <li><i></i><b>Есенбет әулие</b><span>кесене, тас күмбез, кешкі көрініс</span></li>
+      <li><i></i><b>Түнеухана</b><span>сырты</span></li>
+      <li><i></i><b>Түнеухана</b><span>іші</span></li>
+    </ol>
+    <button class="go-btn" id="bStart" disabled><i class="bar" id="bar"></i><span id="bStartT">Жүктелуде…</span></button>
+    <p class="help" id="help">Сүйреп айналдырыңыз · дөңгелекпен жақындатыңыз</p>
+  </div>
+</section>
+
+<aside class="end glass" id="end" aria-live="polite">
+  <svg class="orn"><use href="#orn"/></svg>
+  <h2>Зиярат қабыл болсын</h2>
+  <p>Есенбет әулиеге виртуалды саяхат аяқталды.</p>
+  <div class="row"><button id="bAgain" class="pri">Басынан бастау</button><button id="bStay">Осында қалу</button></div>
+</aside>
+
+<script>
+{
+const SECTIONS=['Есенбет әулие','Түнеухана сырты','Түнеухана іші'];
+const SCENES=[
+ {id:'kesene',file:'kesene.jpg',thumb:'kesene_p.jpg',sec:0,title:'Есенбет ата кесенесі',yaw:0,pitch:-5,planet:true,
+  hot:[{k:'info',yaw:-1,pitch:3,t:'Есенбет ата кесенесі',p:'Ақ тастан қаланған күмбезді кесене. Маңдайшасына «ЕСЕНБЕТ АТА» деп ойып жазылған, бағаналары ою-өрнекпен әшекейленген. Кесене төбе басында тұр, жан-жағы кең далаға ашылады.'},
+       {k:'info',yaw:23,pitch:-8,t:'Ескі тас қоршаулар',p:'Кесененің оң жағында тастан қаланған ескі қоршаулардың орны сақталған.'},
+       {k:'go',yaw:96,pitch:-16,to:1,l:'Тас күмбезге'},
+       {k:'go',yaw:-100,pitch:-16,to:3,l:'Түнеуханаға'}]},
+ {id:'kumbez',file:'kumbez.jpg',thumb:'kumbez_p.jpg',sec:0,title:'Тас күмбез',yaw:-6,pitch:-7,fov:1.08,
+  hot:[{k:'info',yaw:-3,pitch:4,t:'Тас күмбез',p:'Жота үстінде тастан өріліп салынған күмбезді құрылыс. Бір жағында күн батып бара жатқан кең дала, екінші жағында тасты жота көрінеді.'},
+       {k:'go',yaw:62,pitch:-14,to:2,l:'Кешкі көрініс'},
+       {k:'go',yaw:-118,pitch:-16,to:0,l:'Кесенеге'}]},
+ {id:'kesh',file:'sunset.jpg',thumb:'sunset_p.jpg',sec:0,title:'Кешкі көрініс',yaw:18,pitch:-3,fov:1.22,
+  hot:[{k:'info',yaw:48,pitch:1,t:'Кесене алыстан',p:'Төбе баурайындағы ақ кесене күн батарда алыстан көзге түседі.'},
+       {k:'info',yaw:-50,pitch:-6,t:'Ескі құрылыс орындары',p:'Кесене маңындағы тастан қаланған ескі қабырғалардың қалдықтары.'},
+       {k:'go',yaw:44,pitch:-14,to:0,l:'Кесенеге жақындау'},
+       {k:'go',yaw:110,pitch:-16,to:3,l:'Түнеуханаға'}]},
+ {id:'tuneuhana',file:'tuneu_out.jpg',thumb:'tuneu_out_p.jpg',sec:1,title:'Түнеухана',yaw:3,pitch:-9,planet:true,
+  hot:[{k:'go',yaw:5,pitch:-14,to:4,l:'Ішіне кіру'},
+       {k:'info',yaw:-27,pitch:-4,t:'Түнеухана',p:'Зияратқа келген жолаушылар тынығып, түнеп шығатын үй. Жанында жалғыз ағаш өсіп тұр.'},
+       {k:'go',yaw:178,pitch:-16,to:2,l:'Кесенеге қайту'}]},
+ {id:'tuneuhana-ishi',file:'tuneu_in.jpg',thumb:'tuneu_in_p.jpg',sec:2,title:'Түнеухана іші',yaw:40,pitch:-6,fov:1.42,planet:true,
+  hot:[{k:'info',yaw:52,pitch:15,t:'Қабырғадағы суреттер',p:'Түнеухана қабырғасына ақсақалдар мен әжелердің суреттері ілінген.'},
+       {k:'info',yaw:92,pitch:-24,t:'Дастарқан',p:'Бөлмеге кілем төселген, қонақтарға арналған үстел мен орындықтар қойылған.'},
+       {k:'go',yaw:-69,pitch:-6,to:3,l:'Сыртқа шығу'}]}
+];
+const $=s=>document.getElementById(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const touch=matchMedia('(pointer: coarse)').matches;
+const D2R=Math.PI/180;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const eo=t=>1-Math.pow(1-t,3);
+const wrap=a=>((a+180)%360+360)%360-180;
+if(touch) $('help').textContent='Саусақпен сүйреңіз · екі саусақпен жақындатыңыз';
+
+/* ---------- WebGL ---------- */
+const cv=$('gl');
+const opts={alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'};
+const gl=(/[?&]gl1\b/.test(location.search)?null:cv.getContext('webgl2',opts))||cv.getContext('webgl',opts);
+if(!gl){document.body.innerHTML='<div class="nogl"><p>Кешіріңіз, бұл құрылғы немесе браузер 3D көріністі (WebGL) қолдамайды.</p></div>';throw new Error('no webgl');}
+const isGL2=typeof WebGL2RenderingContext!=='undefined'&&gl instanceof WebGL2RenderingContext;
+let HEAD,VS;
+if(isGL2){
+  VS='#version 300 es\nin vec2 a;out vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}';
+  HEAD='#version 300 es\nprecision highp float;in vec2 v;out vec4 o;\n#define TCUBE(t,q) textureGrad(t,q,dFdx(q),dFdy(q))\n#define T2D texture\n#define FRAG o\n';
+}else{
+  VS='attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}';
+  const der=gl.getExtension('OES_standard_derivatives'),lod=gl.getExtension('EXT_shader_texture_lod');
+  HEAD=(der&&lod)?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\nprecision highp float;varying vec2 v;\n#define TCUBE(t,q) textureCubeLodEXT(t,q,max(0.,log2(max(length(dFdx(q)),length(dFdy(q)))*fsz*.5)))\n#define T2D texture2D\n#define FRAG gl_FragColor\n'
+    :'precision highp float;varying vec2 v;\n#define TCUBE(t,q) textureCube(t,q)\n#define T2D texture2D\n#define FRAG gl_FragColor\n';
+}
+const FS=HEAD+`uniform samplerCube ta,tb;uniform sampler2D bd;
+uniform mat3 ra,rb;uniform vec2 pa,pb,asp,off;uniform float mx,fade,ba,bb,brad,fsz;
+vec3 ray(vec2 P,mat3 R){vec2 p=(v-off)*asp*P.x;float r=length(p);float d=P.y;
+ float a=atan(r,d+1.)+asin(clamp(r*d/sqrt((d+1.)*(d+1.)+r*r),-1.,1.));
+ vec2 q=r>1e-6?p/r:vec2(0.);return R*vec3(sin(a)*q,cos(a));}
+vec3 shade(samplerCube t,vec3 dir,float bg){vec3 c=TCUBE(t,dir).rgb;
+ float ny=max(-dir.y,1e-3);vec2 u=dir.xz/ny/brad;
+ vec4 b=T2D(bd,vec2(u.x,-u.y)*.5+.5);
+ float m=bg*step(.5,-dir.y)*step(max(abs(u.x),abs(u.y)),1.);
+ return mix(c,b.rgb,b.a*m);}
+void main(){vec3 c=shade(ta,ray(pa,ra),ba);
+ if(mx>.001)c=mix(c,shade(tb,ray(pb,rb),bb),mx);
+ float vg=1.-smoothstep(.55,1.9,length(v*vec2(.85,1.)));
+ FRAG=vec4(c*mix(.8,1.,vg)*fade,1.);}`;
+function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
+const prog=gl.createProgram();
+try{gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);
+  if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));}
+catch(err){document.body.innerHTML='<div class="nogl"><p>Кешіріңіз, бұл құрылғыда 3D көріністі іске қосу мүмкін болмады. Басқа браузерден ашып көріңіз.</p></div>';throw err;}
+gl.useProgram(prog);
+const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const aLoc=gl.getAttribLocation(prog,'a');gl.enableVertexAttribArray(aLoc);gl.vertexAttribPointer(aLoc,2,gl.FLOAT,false,0,0);
+const U={};['ta','tb','bd','ra','rb','pa','pb','asp','off','mx','fade','ba','bb','brad','fsz'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
+gl.uniform1i(U.ta,0);gl.uniform1i(U.tb,1);gl.uniform1i(U.bd,2);
+gl.uniform1f(U.brad,Math.tan(11*D2R));gl.uniform1f(U.fsz,1024);
+const aniso=gl.getExtension('EXT_texture_filter_anisotropic')||gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+const maxAniso=aniso?Math.min(8,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):0;
+const maxCube=gl.getParameter(gl.MAX_CUBE_MAP_TEXTURE_SIZE);
+const blank=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_CUBE_MAP,blank);
+for(let k=0;k<6;k++)gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X+k,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array([20,17,14]));
+gl.texParameteri(gl.TEXTURE_CUBE_MAP,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+
+/* nadir badge drawn with the page fonts */
+const badgeTex=gl.createTexture();
+function drawBadge(){
+  const N=512,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');const R=N/2;
+  x.translate(R,R);
+  const g=x.createRadialGradient(0,-R*.2,R*.1,0,0,R);g.addColorStop(0,'#fbf5ea');g.addColorStop(1,'#e7d8bd');
+  x.beginPath();x.arc(0,0,R-4,0,Math.PI*2);x.fillStyle=g;x.fill();
+  x.lineWidth=6;x.strokeStyle='#9a6f33';x.stroke();
+  x.beginPath();x.arc(0,0,R-26,0,Math.PI*2);x.lineWidth=2;x.stroke();
+  x.beginPath();x.arc(0,0,R*.47,0,Math.PI*2);x.lineWidth=2;x.stroke();
+  const arc=(txt,rad,top,font)=>{x.save();x.font=font;x.fillStyle='#3a2a1a';x.textAlign='center';x.textBaseline='middle';
+    const chars=[...txt];const w=chars.map(ch=>x.measureText(ch).width+3);const tot=w.reduce((a,b)=>a+b,0);let ang=-tot/rad/2;
+    chars.forEach((ch,i)=>{const a=ang+w[i]/rad/2;x.save();
+      if(top){x.rotate(a);x.translate(0,-rad);}else{x.rotate(-a);x.translate(0,rad);}
+      x.fillText(ch,0,0);x.restore();ang+=w[i]/rad;});x.restore();};
+  arc('ЕСЕНБЕТ ӘУЛИЕ',R*.71,true,'700 54px "Cormorant Garamond", Georgia, serif');
+  arc('ВИРТУАЛДЫ ТУР · 360°',R*.71,false,'600 30px Manrope, system-ui, sans-serif');
+  x.save();x.scale(3.1,3.1);x.translate(-32,-22);
+  const p=new Path2D('M32 38V21C32 11 25 5 17 6 9 7 6 16 11 21c4 4 10 1 9-4-1-3-5-4-6-1M32 21c0-10 7-16 15-15 8 1 11 10 6 15-4 4-10 1-9-4 1-3 5-4 6-1M26 38h12');
+  x.lineWidth=2.6;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#067a8b';x.stroke(p);x.restore();
+  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,badgeTex);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  if(maxAniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,maxAniso);
+  dirty=true;
+}
+
+/* ---------- scene loading ---------- */
+const cache=new Map();const pending=new Map();
+async function fetchProgress(url,onp){
+  const res=await fetch(url);if(!res.ok)throw new Error(res.status);
+  const total=+res.headers.get('content-length')||0;
+  if(!res.body||!total||!onp)return res.blob();
+  const rd=res.body.getReader();const parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onp(got/total);}
+  return new Blob(parts,{type:'image/jpeg'});
+}
+async function faces(blob){
+  const N=Math.min(1024,maxCube);
+  if(window.createImageBitmap)try{
+    const bmp=await createImageBitmap(blob);const s=bmp.width/3,g=Math.round(s*8/1040),f=s-2*g;
+    const out=[];for(let k=0;k<6;k++){const c=k%3,r=k/3|0;out.push(await createImageBitmap(bmp,c*s+g,r*s+g,f,f,N<f?{resizeWidth:N,resizeHeight:N,resizeQuality:'high'}:undefined));}
+    bmp.close&&bmp.close();return out;
+  }catch(e){/* fall back to canvas cropping */}
+  const img=new Image();img.src=URL.createObjectURL(blob);await img.decode();const s=img.width/3,g=Math.round(s*8/1040),f=s-2*g;
+  return [...Array(6)].map((_,k)=>{const c=document.createElement('canvas');c.width=c.height=Math.min(N,f);c.getContext('2d').drawImage(img,(k%3)*s+g,(k/3|0)*s+g,f,f,0,0,c.width,c.height);return c;});
+}
+function load(i,onp){
+  if(cache.has(i))return Promise.resolve(cache.get(i));
+  if(pending.has(i))return pending.get(i);
+  const stop=stopsEl[i];stop&&stop.classList.add('load');
+  const pr=(async()=>{
+    const blob=await fetchProgress(SCENES[i].file,onp);
+    const fs=await faces(blob);
+    const t=gl.createTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_CUBE_MAP,t);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+    fs.forEach((f,k)=>{gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X+k,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,f);f.close&&f.close();});
+    gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
+    gl.texParameteri(gl.TEXTURE_CUBE_MAP,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_CUBE_MAP,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_CUBE_MAP,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_CUBE_MAP,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    if(maxAniso)gl.texParameterf(gl.TEXTURE_CUBE_MAP,aniso.TEXTURE_MAX_ANISOTROPY_EXT,maxAniso);
+    cache.set(i,t);pending.delete(i);stop&&stop.classList.remove('load');
+    trim();return t;
+  })();
+  pr.catch(()=>{pending.delete(i);stop&&stop.classList.remove('load');});
+  pending.set(i,pr);return pr;
+}
+function trim(){ // keep GPU memory modest: current, neighbours, and the transition target
+  const keep=new Set([cur,cur-1,cur+1,target].filter(k=>k>=0&&k<SCENES.length));
+  if(cache.size<=3)return;
+  for(const [k,t] of cache){if(!keep.has(k)){gl.deleteTexture(t);cache.delete(k);}if(cache.size<=3)break;}
+}
+function preload(){[cur+1,cur-1].forEach(k=>{if(k>=0&&k<SCENES.length&&!cache.has(k))setTimeout(()=>load(k).catch(()=>{}),400);});}
+
+/* ---------- camera ---------- */
+let W=1,H=1,aspect=1;
+function resize(){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  let w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr);
+  const max=3.6e6;if(w*h>max){const k=Math.sqrt(max/(w*h));w=Math.round(w*k);h=Math.round(h*k);}
+  cv.width=w;cv.height=h;W=innerWidth;H=innerHeight;aspect=W/H;gl.viewport(0,0,w,h);
+  if(!busy&&!planet&&mode==='tour')cam.alpha=Math.atan(Math.tan(defAlpha()*D2R)*zoom)/D2R;
+  if(!busy&&planet)cam.alpha=planetAlpha();
+  if(mode==='intro'){off=introOff();cam.alpha=planetAlpha();}
+  dirty=true;
+}
+const baseAlpha=()=>clamp(Math.atan(Math.tan(47*D2R)/aspect)/D2R,24,50);
+const defAlpha=(i=cur)=>clamp(Math.atan(Math.tan(baseAlpha()*D2R)*(SCENES[i].fov||1))/D2R,24,58);
+const planetAlpha=()=>{const s=Math.max(3.25,aspect<1?2/(0.86*aspect):3.25);return 2*Math.atan(s/2)/D2R;};
+const planetCam=(yaw)=>({yaw,pitch:-90,alpha:planetAlpha(),d:1});
+function rot(yaw,pitch){ // camera->world, column-major
+  const cy=Math.cos(yaw*D2R),sy=Math.sin(yaw*D2R),cp=Math.cos(pitch*D2R),sp=Math.sin(pitch*D2R);
+  // R = Ry(yaw)*Rx(pitch); columns = images of camera x,y,z
+  return [cy,0,-sy, -sy*sp,cp,-cy*sp, sy*cp,sp,cy*cp];
+}
+function scaleOf(c){const a=c.alpha*D2R,d=c.d;return (d+1)*Math.sin(a)/Math.max(0.03,d+Math.cos(a));}
+let cam={yaw:-140,pitch:-90,alpha:120,d:1};let camB=null;let mix=0;let fade=0;
+let cur=0,target=-1,mode='intro',busy=false,planet=false,zoom=1,autorot=!reduce,dirty=true;
+let lastInput=performance.now();
+let off={x:0,y:0};
+const introOff=()=>aspect<0.9?{x:0,y:0.5}:aspect>1.25?{x:0.3,y:0.02}:{x:0.12,y:0.3};
+
+/* ---------- tweens ---------- */
+const tweens=[];
+function tween(dur,step,done){return new Promise(res=>{tweens.push({t0:performance.now(),dur:reduce?Math.min(dur,1):dur,step,done:()=>{done&&done();res();}});});}
+function runTweens(now){for(let i=tweens.length-1;i>=0;i--){const tw=tweens[i];const k=clamp((now-tw.t0)/tw.dur,0,1);tw.step(k);if(k>=1){tweens.splice(i,1);tw.done();}}if(tweens.length)dirty=true;}
+
+/* ---------- UI: route strip ---------- */
+const groupsEl=$('groups');const stopsEl=[];
+SECTIONS.forEach((name,s)=>{
+  const g=document.createElement('div');g.className='grp';g.dataset.sec=s;
+  const st=document.createElement('div');st.className='stops';
+  SCENES.forEach((sc,i)=>{if(sc.sec!==s)return;const b=document.createElement('button');b.className='stop';b.title=sc.title;b.setAttribute('aria-label',sc.title);
+    const im=document.createElement('img');im.src=sc.thumb;im.alt='';im.loading='lazy';b.appendChild(im);b.addEventListener('click',()=>goTo(i));st.appendChild(b);stopsEl[i]=b;});
+  const sm=document.createElement('small');sm.textContent=name;g.append(st,sm);groupsEl.appendChild(g);
+});
+function updateUI(){
+  const s=SCENES[cur];$('sceneName').textContent=`${s.title} · ${cur+1}/${SCENES.length}`;
+  stopsEl.forEach((b,i)=>b.setAttribute('aria-current',i===cur?'true':'false'));
+  groupsEl.querySelectorAll('.grp').forEach(g=>g.classList.toggle('on',+g.dataset.sec===s.sec));
+  $('bNext').setAttribute('aria-label',cur===SCENES.length-1?'Саяхатты аяқтау':'Келесі көрініс');
+  stopsEl[cur]&&stopsEl[cur].scrollIntoView({block:'nearest',inline:'center',behavior:reduce?'auto':'smooth'});
+  try{history.replaceState(null,'','#'+s.id);}catch(e){}
+}
+
+/* ---------- hotspots ---------- */
+const hsLayer=$('hs');let hsEls=[];
+const ICON_GO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/><path d="M8 19l4-4 4 4" opacity=".55"/></svg>';
+const ICON_INFO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 11v6"/><circle cx="12" cy="7.2" r=".6" fill="currentColor"/></svg>';
+function buildHotspots(){
+  hsLayer.innerHTML='';hsEls=SCENES[cur].hot.map(h=>{
+    const b=document.createElement('button');b.className='hs '+h.k;
+    const lab=h.k==='go'?h.l:h.t;b.setAttribute('aria-label',lab);
+    b.innerHTML=`<span class="dot">${h.k==='go'?ICON_GO:ICON_INFO}</span><span class="lbl"></span>`;
+    b.querySelector('.lbl').textContent=lab;
+    const c=Math.cos(h.pitch*D2R);h.v=[Math.sin(h.yaw*D2R)*c,Math.sin(h.pitch*D2R),Math.cos(h.yaw*D2R)*c];
+    b.addEventListener('click',e=>{e.stopPropagation();if(h.k==='go')goTo(h.to,h);else openCard(h);});
+    hsLayer.appendChild(b);return {h,b};});
+}
+function placeHotspots(R,s){
+  const sx=s*aspect,sy=s;
+  for(const {h,b} of hsEls){
+    const v=h.v;const x=R[0]*v[0]+R[1]*v[1]+R[2]*v[2],y=R[3]*v[0]+R[4]*v[1]+R[5]*v[2],z=R[6]*v[0]+R[7]*v[1]+R[8]*v[2];
+    const a=Math.acos(clamp(z,-1,1)),d=cam.d,den=d+Math.cos(a);
+    if(den<0.08||a>1.45){b.classList.remove('vis');b.tabIndex=-1;continue;}
+    const r=(d+1)*Math.sin(a)/den,q=Math.hypot(x,y)||1;
+    const px=(r*x/q)/sx,py=(r*y/q)/sy;
+    if(Math.abs(px)>1.15||Math.abs(py)>1.15){b.classList.remove('vis');b.tabIndex=-1;continue;}
+    b.style.transform=`translate3d(${((px+off.x)*.5+.5)*W}px,${(.5-(py+off.y)*.5)*H}px,0)`;b.classList.add('vis');b.tabIndex=0;
+  }
+}
+const showHS=on=>hsLayer.classList.toggle('show',on);
+
+/* ---------- info + end cards ---------- */
+function openCard(h){hideHint();$('cardT').textContent=h.t;$('cardP').textContent=h.p;$('card').classList.add('open');}
+function closeCard(){$('card').classList.remove('open');}
+$('cardX').addEventListener('click',closeCard);
+function openEnd(){closeCard();$('end').classList.add('open');}
+$('bAgain').addEventListener('click',()=>{$('end').classList.remove('open');goTo(0);});
+$('bStay').addEventListener('click',()=>$('end').classList.remove('open'));
+
+/* ---------- section title ---------- */
+let sectTimer;
+function showSection(i){
+  const s=SCENES[i];$('sectN').textContent=['Бірінші бөлім','Екінші бөлім','Үшінші бөлім'][s.sec];
+  $('sectT').textContent=SECTIONS[s.sec];const el=$('sect');el.classList.add('on');clearTimeout(sectTimer);sectTimer=setTimeout(()=>el.classList.remove('on'),2600);
+}
+
+/* ---------- transitions ---------- */
+function angTo(from,to){return from+wrap(to-from);}
+async function unfold(i){
+  const s=SCENES[i];const a0=defAlpha(i);zoom=1;
+  const st={...cam};const yaw1=angTo(st.yaw,s.yaw);
+  busy=true;showHS(false);
+  await tween(3400,k=>{const e=eio(k),p=eio(clamp((k-.06)/.94,0,1));
+    cam.yaw=lerp(st.yaw,yaw1,eo(k));cam.pitch=lerp(st.pitch,s.pitch,p);cam.d=lerp(st.d,0,e);cam.alpha=lerp(st.alpha,a0,e);});
+  cam.yaw=wrap(cam.yaw);busy=false;planet=false;setPressed('bPlanet',false);showHS(true);
+}
+async function goTo(j,hot){
+  if(busy||j===cur&&mode==='tour'||j<0||j>=SCENES.length)return;
+  closeCard();hideHint();$('end').classList.remove('open');busy=true;target=j;showHS(false);
+  const S=SCENES[j];
+  let tex;try{tex=load(j);if(!cache.has(j)){stopsEl[j].classList.add('load');}tex=await tex;}catch(e){busy=false;target=-1;showHS(!planet);return;}
+  const newSec=SCENES[cur].sec!==S.sec;
+  const intoPlanet=planet||(S.planet&&newSec&&!reduce);
+  // 1) turn toward the hotspot that was clicked
+  if(hot&&!planet){const y0=cam.yaw,p0=cam.pitch,y1=angTo(y0,hot.yaw),p1=clamp(hot.pitch*.5,-20,10);
+    await tween(650,k=>{const e=eio(k);cam.yaw=lerp(y0,y1,e);cam.pitch=lerp(p0,p1,e);});}
+  // 2) cross-dissolve into the next panorama
+  const A0={...cam};
+  const aN=defAlpha(j);
+  const B1=intoPlanet?planetCam(S.yaw-(planet?0:140)):{yaw:S.yaw,pitch:S.pitch,alpha:aN,d:0};
+  const B0=intoPlanet?{...B1,alpha:B1.alpha*0.82}:{...B1,alpha:aN*0.55};
+  camB={...B0};
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_CUBE_MAP,tex);
+  if(newSec&&!planet)showSection(j);
+  await tween(intoPlanet?1300:1200,k=>{const e=eio(k);
+    if(!planet)cam.alpha=Math.atan(Math.tan(A0.alpha*D2R)*lerp(1,0.5,e))/D2R;
+    camB.alpha=lerp(B0.alpha,B1.alpha,eo(k));mix=e;});
+  // swap
+  cur=j;target=-1;cam={...B1};camB=null;mix=0;
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_CUBE_MAP,tex);
+  buildHotspots();updateUI();preload();trim();
+  if(intoPlanet&&!planet){busy=false;await unfold(j);}
+  else{busy=false;zoom=1;showHS(!planet);}
+  lastInput=performance.now();
+}
+function setPressed(id,v){$(id).setAttribute('aria-pressed',v?'true':'false');}
+async function togglePlanet(){
+  if(busy||mode!=='tour')return;busy=true;planet=!planet;setPressed('bPlanet',planet);showHS(false);closeCard();
+  const st={...cam};const to=planet?planetCam(cam.yaw):{yaw:cam.yaw,pitch:SCENES[cur].pitch,alpha:defAlpha(),d:0};
+  await tween(1500,k=>{const e=eio(k);cam.pitch=lerp(st.pitch,to.pitch,e);cam.alpha=lerp(st.alpha,to.alpha,e);cam.d=lerp(st.d,to.d,e);if(!planet)cam.yaw=st.yaw+e*30;else cam.yaw=st.yaw-e*30;});
+  busy=false;zoom=1;showHS(!planet);lastInput=performance.now();
+}
+
+/* ---------- input ---------- */
+const ptrs=new Map();let vel={x:0,y:0},lastMove=0,pinch0=null;
+function degPerPx(){return planet?0.35:2*Math.atan(scaleOf(cam))/D2R/H;}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});cv.classList.add('drag');vel={x:0,y:0};lastInput=performance.now();hideHint();
+  if(ptrs.size===2){const [p,q]=[...ptrs.values()];pinch0={d:Math.hypot(p.x-q.x,p.y-q.y),a:cam.alpha};}});
+cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;lastInput=performance.now();
+  if(ptrs.size===2&&pinch0){const [a,b]=[...ptrs.values()];zoomTo(pinch0.a,pinch0.d/Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)));return;}
+  if(busy||mode!=='tour')return;const k=degPerPx();cam.yaw=wrap(cam.yaw-dx*k);if(!planet)cam.pitch=clamp(cam.pitch+dy*k,-85,85);
+  const now=performance.now(),dt=Math.max(8,now-lastMove);lastMove=now;vel={x:lerp(vel.x,-dx*k/dt,.5),y:planet?0:lerp(vel.y,dy*k/dt,.5)};dirty=true;});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=null;if(!ptrs.size)cv.classList.remove('drag');if(performance.now()-lastMove>90)vel={x:0,y:0};};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+function zoomTo(a0,f){if(busy||mode!=='tour')return;
+  if(planet){cam.alpha=clamp(a0*Math.pow(f,.35),95,150);}
+  else{cam.alpha=clamp(Math.atan(Math.tan(a0*D2R)*f)/D2R,16,Math.min(62,defAlpha()*1.45));zoom=Math.tan(cam.alpha*D2R)/Math.tan(defAlpha()*D2R);}
+  dirty=true;lastInput=performance.now();}
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomTo(cam.alpha,Math.exp(e.deltaY*0.0012));},{passive:false});
+cv.addEventListener('dblclick',()=>togglePlanet());
+addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('input,textarea'))return;
+  const k=e.key;let used=true;lastInput=performance.now();
+  if(mode!=='tour'){if(k==='Enter'&&!$('bStart').disabled)$('bStart').click();return;}
+  if(k==='ArrowLeft')cam.yaw-=6;else if(k==='ArrowRight')cam.yaw+=6;
+  else if(k==='ArrowUp'&&!planet)cam.pitch=clamp(cam.pitch+5,-85,85);else if(k==='ArrowDown'&&!planet)cam.pitch=clamp(cam.pitch-5,-85,85);
+  else if(k==='+'||k==='=')zoomTo(cam.alpha,0.88);else if(k==='-'||k==='_')zoomTo(cam.alpha,1.14);
+  else if(k==='PageDown'||k==='n'||k==='N')next();else if(k==='PageUp'||k==='p'||k==='P')goTo(cur-1);
+  else if(k==='l'||k==='L')togglePlanet();else if(k==='Escape'){closeCard();$('end').classList.remove('open');}
+  else used=false;
+  if(used){dirty=true;if(k.startsWith('Arrow')||k.startsWith('Page'))e.preventDefault();}
+});
+function next(){if(cur===SCENES.length-1)openEnd();else goTo(cur+1);}
+$('bNext').addEventListener('click',next);$('bPrev').addEventListener('click',()=>goTo(cur-1));
+$('bPlanet').addEventListener('click',togglePlanet);
+$('bRot').addEventListener('click',()=>{autorot=!autorot;setPressed('bRot',autorot);lastInput=0;});
+setPressed('bRot',autorot);
+const fsOK=document.fullscreenEnabled||document.webkitFullscreenEnabled;
+if(!fsOK)$('bFull').style.display='none';
+$('bFull').addEventListener('click',async()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){await (document.exitFullscreen||document.webkitExitFullscreen).call(document);}else{const el=document.documentElement;await (el.requestFullscreen||el.webkitRequestFullscreen).call(el);}}catch(e){$('bFull').style.display='none';}});
+document.addEventListener('fullscreenchange',()=>setPressed('bFull',!!document.fullscreenElement));
+addEventListener('resize',resize);
+
+/* ---------- hint ---------- */
+let hintT;function showHint(){if(touch)$('hintT').textContent='Жан-жағыңызға қарау үшін саусақпен сүйреңіз';$('hint').classList.add('on');clearTimeout(hintT);hintT=setTimeout(hideHint,5200);}
+function hideHint(){$('hint').classList.remove('on');}
+
+/* ---------- render loop ---------- */
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(64,now-last);last=now;
+  runTweens(now);
+  if(!busy&&mode==='tour'&&!ptrs.size){
+    if(Math.abs(vel.x)+Math.abs(vel.y)>1e-4){cam.yaw=wrap(cam.yaw+vel.x*dt);cam.pitch=clamp(cam.pitch+vel.y*dt,-85,85);const f=Math.exp(-dt/260);vel.x*=f;vel.y*=f;dirty=true;}
+    else if(autorot&&now-lastInput>3800){cam.yaw=wrap(cam.yaw+dt*(planet?0.009:0.0035));dirty=true;}
+  }
+  if(mode==='intro'&&cache.has(0)){cam.yaw=wrap(cam.yaw+dt*0.006);dirty=true;}
+  if(dirty){
+    dirty=false;
+    const Ra=rot(cam.yaw,cam.pitch),sa=scaleOf(cam);
+    gl.uniformMatrix3fv(U.ra,false,Ra);gl.uniform2f(U.pa,sa,cam.d);gl.uniform2f(U.asp,aspect,1);gl.uniform2f(U.off,off.x,off.y);
+    gl.uniform1f(U.ba,1);gl.uniform1f(U.mx,mix);gl.uniform1f(U.fade,fade);
+    if(camB){gl.uniformMatrix3fv(U.rb,false,rot(camB.yaw,camB.pitch));gl.uniform2f(U.pb,scaleOf(camB),camB.d);gl.uniform1f(U.bb,1);}
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    // hotspots use the transpose (world->camera)
+    if(hsEls.length){const R=[Ra[0],Ra[1],Ra[2],Ra[3],Ra[4],Ra[5],Ra[6],Ra[7],Ra[8]];placeHotspots(R,sa);}
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- start ---------- */
+const hash=(location.hash||'').slice(1);let startAt=Math.max(0,SCENES.findIndex(s=>s.id===hash));
+resize();
+gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_CUBE_MAP,blank);
+gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,badgeTex);
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,0]));
+(document.fonts&&document.fonts.load?Promise.race([Promise.all([document.fonts.load('700 54px "Cormorant Garamond"'),document.fonts.load('600 30px Manrope')]),new Promise(r=>setTimeout(r,2500))]):Promise.resolve()).then(drawBadge,drawBadge);
+requestAnimationFrame(frame);
+cur=startAt;cam=planetCam(SCENES[cur].yaw-140);
+buildHotspots();updateUI();
+load(cur,p=>{$('bar').style.width=(p*100).toFixed(0)+'%';$('bStartT').textContent='Жүктелуде… '+Math.round(p*100)+'%';}).then(t=>{
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_CUBE_MAP,t);
+  tween(1400,k=>{fade=eo(k);});
+  const b=$('bStart');b.disabled=false;$('bStartT').textContent='Саяхатты бастау';$('bar').style.width='0';
+  preload();
+}).catch(()=>{$('bStartT').textContent='Жүктеу сәтсіз аяқталды — бетті қайта ашыңыз';});
+$('bStart').addEventListener('click',async()=>{
+  if(mode==='tour')return;mode='tour';document.body.classList.remove('intro');
+  showSection(cur);cam=planetCam(cam.yaw);
+  const o0={...off};tween(1700,k=>{const e=eio(k);off={x:o0.x*(1-e),y:o0.y*(1-e)};});
+  await unfold(cur);showHint();lastInput=performance.now();
+});
+}
+</script>
+</body>
+</html>
